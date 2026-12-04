@@ -1,0 +1,25 @@
+name: Release
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+    paths-ignore:
+      - "**.md"
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    permissions:
+      contents: write
+    uses: aniket120208-cmyk/flutter_ship/.github/workflows/flutter-release.yml@main
+    with:
+      auto-version: ${{ github.ref_type == 'branch' }}
+      flutter-version: "3.47.5"
+    secrets: inherit
