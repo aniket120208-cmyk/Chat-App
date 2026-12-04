@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "701507878146",
+    "project_id": "sneaker-store-ccb2c",
+    "storage_bucket": "sneaker-store-ccb2c.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:701507878146:android:d6f68fdaff9f4eee1b961b",
+        "android_client_info": {
+          "package_name": "com.example.chat_app1"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBExyn2kayJp9rz8xtQYOCpph4n-dLI0FQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:701507878146:android:a922b6a68268ce8a1b961b",
+        "android_client_info": {
+          "package_name": "com.example.sneaker_store"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBExyn2kayJp9rz8xtQYOCpph4n-dLI0FQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
