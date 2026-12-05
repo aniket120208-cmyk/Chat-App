@@ -5,6 +5,7 @@ class Validators {
     final input = value?.trim() ?? '';
     if (input.isEmpty) return 'Name is required';
     if (input.length < 2) return 'Name must be at least 2 characters';
+    if (input.length > 100) return 'Name must be at most 100 characters';
     return null;
   }
 

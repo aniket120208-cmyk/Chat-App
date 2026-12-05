@@ -1,0 +1,95 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isParticipant(conversationId) {
+      return isSignedIn() && request.auth.uid in conversationId.split('_');
+    }
+
+    function validName(value) {
+      return value is string && value.size() >= 2 && value.size() <= 100;
+    }
+
+    function validMobile(value) {
+      return value is string && value.matches('^\\+?[0-9]{10,15}$');
+    }
+
+    function validText(value) {
+      return value is string && value.size() > 0 && value.size() <= 2000;
+    }
+
+    function validConversation(conversationId) {
+      let data = request.resource.data;
+      return data.keys().hasOnly(['participants', 'lastMessage', 'lastMessageAt'])
+        && data.participants is list
+        && data.participants.size() == 2
+        && data.participants.hasAll(conversationId.split('_'))
+        && validText(data.lastMessage)
+        && data.lastMessageAt == request.time;
+    }
+
+    match /users/{userId} {
+      allow read: if isSignedIn();
+
+      allow create: if isOwner(userId)
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'email', 'mobile', 'createdAt'])
+        && request.resource.data.keys().hasAll(['uid', 'name', 'email', 'mobile', 'createdAt'])
+        && request.resource.data.uid == userId
+        && validName(request.resource.data.name)
+        && validMobile(request.resource.data.mobile)
+        && request.resource.data.email is string
+        && request.resource.data.createdAt == request.time;
+
+      allow update: if isOwner(userId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'mobile'])
+        && validName(request.resource.data.name)
+        && validMobile(request.resource.data.mobile);
+
+      allow delete: if false;
+    }
+
+    match /conversations/{conversationId} {
+      allow read: if isSignedIn()
+        && request.auth.uid in resource.data.participants;
+
+      allow create: if isParticipant(conversationId)
+        && validConversation(conversationId);
+
+      allow update: if isParticipant(conversationId)
+        && request.auth.uid in resource.data.participants
+        && validConversation(conversationId);
+
+      allow delete: if false;
+
+      match /messages/{messageId} {
+        allow read: if isParticipant(conversationId);
+
+        allow create: if isParticipant(conversationId)
+          && request.resource.data.keys().hasOnly(['senderId', 'text', 'createdAt', 'isEdited'])
+          && request.resource.data.senderId == request.auth.uid
+          && validText(request.resource.data.text)
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.isEdited == false;
+
+        allow update: if isParticipant(conversationId)
+          && resource.data.senderId == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'updatedAt', 'isEdited'])
+          && validText(request.resource.data.text)
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.isEdited == true;
+
+        allow delete: if isParticipant(conversationId)
+          && resource.data.senderId == request.auth.uid;
+      }
+    }
+  }
+}
