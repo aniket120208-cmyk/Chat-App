@@ -35,6 +35,12 @@ void main() {
 
   setUp(() {
     repository = MockChatRepository();
+    when(
+      () => repository.markAsRead(
+        conversationId: any(named: 'conversationId'),
+        uid: any(named: 'uid'),
+      ),
+    ).thenAnswer((_) async {});
   });
 
   blocTest<ChatBloc, ChatState>(
@@ -81,6 +87,41 @@ void main() {
       expect(
         bloc.state.errorMessage,
         'You do not have permission to do that',
+      );
+    },
+  );
+
+  blocTest<ChatBloc, ChatState>(
+    'marks the conversation as read when the last message is from the other user',
+    setUp: () {
+      when(() => repository.streamMessages('a_b'))
+          .thenAnswer((_) => Stream.value([mine, theirs]));
+    },
+    build: buildBloc,
+    act: (bloc) => bloc.add(const ChatSubscriptionRequested()),
+    wait: const Duration(milliseconds: 50),
+    verify: (_) {
+      verify(
+        () => repository.markAsRead(conversationId: 'a_b', uid: 'a'),
+      ).called(1);
+    },
+  );
+
+  blocTest<ChatBloc, ChatState>(
+    'does not mark as read when the last message is mine',
+    setUp: () {
+      when(() => repository.streamMessages('a_b'))
+          .thenAnswer((_) => Stream.value([theirs, mine]));
+    },
+    build: buildBloc,
+    act: (bloc) => bloc.add(const ChatSubscriptionRequested()),
+    wait: const Duration(milliseconds: 50),
+    verify: (_) {
+      verifyNever(
+        () => repository.markAsRead(
+          conversationId: any(named: 'conversationId'),
+          uid: any(named: 'uid'),
+        ),
       );
     },
   );

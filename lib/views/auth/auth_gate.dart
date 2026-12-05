@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../data/repositories/chat_repository.dart';
 import '../../data/repositories/user_repository.dart';
 import '../../viewmodels/auth/auth_bloc.dart';
 import '../../viewmodels/auth/auth_state.dart';
@@ -31,6 +33,7 @@ class AuthGate extends StatelessWidget {
               key: ValueKey(uid),
               create: (context) => UsersBloc(
                 userRepository: context.read<UserRepository>(),
+                chatRepository: context.read<ChatRepository>(),
                 currentUid: uid,
               )..add(const UsersSubscriptionRequested()),
               child: const HomeScreen(),

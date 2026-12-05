@@ -11,6 +11,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
   final String _currentUid;
   final String _otherUid;
   final String _conversationId;
+  String? _lastMarkedId;
 
   ChatBloc({
     required ChatRepository chatRepository,
@@ -39,6 +40,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     await emit.forEach<List<MessageModel>>(
       _chatRepository.streamMessages(_conversationId),
       onData: (messages) {
+        _markReadIfNeeded(messages);
         final editing = state.editingMessage;
         final stillExists =
             editing != null && messages.any((m) => m.id == editing.id);
@@ -113,6 +115,16 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
 
   void _onEditCancelled(MessageEditCancelled event, Emitter<ChatState> emit) {
     emit(state.copyWith(clearEditing: true));
+  }
+
+  void _markReadIfNeeded(List<MessageModel> messages) {
+    if (messages.isEmpty) return;
+    final last = messages.last;
+    if (last.isMine(_currentUid) || last.id == _lastMarkedId) return;
+    _lastMarkedId = last.id;
+    _chatRepository
+        .markAsRead(conversationId: _conversationId, uid: _currentUid)
+        .catchError((_) {});
   }
 
   void _reportError(Emitter<ChatState> emit, String message) {

@@ -3,6 +3,7 @@ import 'package:firebase_core/firebase_core.dart';
 import '../../core/constants/firestore_constants.dart';
 import '../../core/errors/app_exception.dart';
 import '../../core/errors/error_mapper.dart';
+import '../models/conversation_model.dart';
 import '../models/message_model.dart';
 
 class ChatRepository {
@@ -38,6 +39,22 @@ class ChatRepository {
     });
   }
 
+  Stream<List<ConversationModel>> streamConversations(String uid) {
+    return _firestore
+        .collection(FirestoreConstants.conversations)
+        .where(FirestoreConstants.participants, arrayContains: uid)
+        .snapshots()
+        .map(
+          (snapshot) => snapshot.docs
+              .map((doc) => ConversationModel.fromMap(doc.data(), doc.id))
+              .toList(),
+        )
+        .handleError((Object error) {
+      if (error is FirebaseException) throw ErrorMapper.firestore(error);
+      throw const AppException('Could not load conversations');
+    });
+  }
+
   Future<void> sendMessage({
     required String senderId,
     required String receiverId,
@@ -51,7 +68,8 @@ class ChatRepository {
     final id = conversationId(senderId, receiverId);
     final conversationRef =
         _firestore.collection(FirestoreConstants.conversations).doc(id);
-    final messageRef = conversationRef.collection(FirestoreConstants.messages).doc();
+    final messageRef =
+        conversationRef.collection(FirestoreConstants.messages).doc();
 
     final batch = _firestore.batch();
     batch.set(
@@ -60,6 +78,10 @@ class ChatRepository {
         FirestoreConstants.participants: [senderId, receiverId],
         FirestoreConstants.lastMessage: trimmed,
         FirestoreConstants.lastMessageAt: FieldValue.serverTimestamp(),
+        FirestoreConstants.lastSenderId: senderId,
+        FirestoreConstants.unread: {
+          receiverId: FieldValue.increment(1),
+        },
       },
       SetOptions(merge: true),
     );
@@ -104,6 +126,20 @@ class ChatRepository {
   }) async {
     try {
       await _messages(conversationId).doc(messageId).delete();
+    } on FirebaseException catch (e) {
+      throw ErrorMapper.firestore(e);
+    }
+  }
+
+  Future<void> markAsRead({
+    required String conversationId,
+    required String uid,
+  }) async {
+    try {
+      await _firestore
+          .collection(FirestoreConstants.conversations)
+          .doc(conversationId)
+          .update({'${FirestoreConstants.unread}.$uid': 0});
     } on FirebaseException catch (e) {
       throw ErrorMapper.firestore(e);
     }

@@ -23,38 +23,79 @@ service cloud.firestore {
       return value is string && value.matches('^\\+?[0-9]{10,15}$');
     }
 
+    function validMobileKey(value) {
+      return value is string && value.matches('^[0-9]{10}$');
+    }
+
     function validText(value) {
       return value is string && value.size() > 0 && value.size() <= 2000;
     }
 
-    function validConversation(conversationId) {
+    function validConversationCreate(conversationId) {
       let data = request.resource.data;
-      return data.keys().hasOnly(['participants', 'lastMessage', 'lastMessageAt'])
+      return data.keys().hasOnly(['participants', 'lastMessage', 'lastMessageAt', 'lastSenderId', 'unread'])
+        && data.keys().hasAll(['participants', 'lastMessage', 'lastMessageAt', 'lastSenderId', 'unread'])
         && data.participants is list
         && data.participants.size() == 2
         && data.participants.hasAll(conversationId.split('_'))
         && validText(data.lastMessage)
-        && data.lastMessageAt == request.time;
+        && data.lastMessageAt == request.time
+        && data.lastSenderId == request.auth.uid
+        && data.unread is map
+        && data.unread.get(request.auth.uid, 0) == 0;
+    }
+
+    function isSendUpdate() {
+      let data = request.resource.data;
+      return data.diff(resource.data).affectedKeys().hasOnly(['lastMessage', 'lastMessageAt', 'lastSenderId', 'unread'])
+        && validText(data.lastMessage)
+        && data.lastMessageAt == request.time
+        && data.lastSenderId == request.auth.uid
+        && data.unread.get(request.auth.uid, 0) == resource.data.get('unread', {}).get(request.auth.uid, 0);
+    }
+
+    function isReadUpdate() {
+      let data = request.resource.data;
+      return data.diff(resource.data).affectedKeys().hasOnly(['unread'])
+        && data.unread.get(request.auth.uid, 0) == 0
+        && data.unread.diff(resource.data.get('unread', {})).affectedKeys().hasOnly([request.auth.uid]);
     }
 
     match /users/{userId} {
       allow read: if isSignedIn();
 
       allow create: if isOwner(userId)
-        && request.resource.data.keys().hasOnly(['uid', 'name', 'email', 'mobile', 'createdAt'])
-        && request.resource.data.keys().hasAll(['uid', 'name', 'email', 'mobile', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'email', 'mobile', 'mobileKey', 'createdAt'])
+        && request.resource.data.keys().hasAll(['uid', 'name', 'email', 'mobile', 'mobileKey', 'createdAt'])
         && request.resource.data.uid == userId
         && validName(request.resource.data.name)
         && validMobile(request.resource.data.mobile)
+        && validMobileKey(request.resource.data.mobileKey)
+        && request.resource.data.mobile.matches('.*' + request.resource.data.mobileKey)
+        && getAfter(/databases/$(database)/documents/mobiles/$(request.resource.data.mobileKey)).data.uid == userId
         && request.resource.data.email is string
         && request.resource.data.createdAt == request.time;
 
       allow update: if isOwner(userId)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'mobile'])
-        && validName(request.resource.data.name)
-        && validMobile(request.resource.data.mobile);
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name'])
+        && validName(request.resource.data.name);
 
       allow delete: if false;
+    }
+
+    match /mobiles/{mobileKey} {
+      allow get: if true;
+      allow list: if false;
+
+      allow create: if isSignedIn()
+        && validMobileKey(mobileKey)
+        && request.resource.data.keys().hasOnly(['uid', 'mobile'])
+        && request.resource.data.keys().hasAll(['uid', 'mobile'])
+        && request.resource.data.uid == request.auth.uid
+        && validMobile(request.resource.data.mobile)
+        && request.resource.data.mobile.matches('.*' + mobileKey);
+
+      allow update, delete: if false;
     }
 
     match /conversations/{conversationId} {
@@ -62,11 +103,11 @@ service cloud.firestore {
         && request.auth.uid in resource.data.participants;
 
       allow create: if isParticipant(conversationId)
-        && validConversation(conversationId);
+        && validConversationCreate(conversationId);
 
       allow update: if isParticipant(conversationId)
         && request.auth.uid in resource.data.participants
-        && validConversation(conversationId);
+        && (isSendUpdate() || isReadUpdate());
 
       allow delete: if false;
 

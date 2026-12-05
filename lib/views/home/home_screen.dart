@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+
 import '../../core/utils/app_snackbar.dart';
 import '../../viewmodels/auth/auth_bloc.dart';
 import '../../viewmodels/auth/auth_event.dart';
@@ -7,10 +8,10 @@ import '../../viewmodels/auth/auth_state.dart';
 import '../../viewmodels/users/users_bloc.dart';
 import '../../viewmodels/users/users_event.dart';
 import '../../viewmodels/users/users_state.dart';
+import '../chat/chat_screen.dart';
 import '../widgets/empty_view.dart';
 import '../widgets/error_view.dart';
-import 'user_tile.dart';
-import '../chat/chat_screen.dart';
+import 'chat_tile.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -41,6 +42,8 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final currentUid = context.read<AuthBloc>().state.user?.uid ?? '';
+
     return BlocListener<AuthBloc, AuthState>(
       listenWhen: (previous, current) =>
           previous.errorMessage != current.errorMessage &&
@@ -65,13 +68,13 @@ class HomeScreen extends StatelessWidget {
                 return const Center(child: CircularProgressIndicator());
               case UsersStatus.failure:
                 return ErrorView(
-                  message: state.errorMessage ?? 'Could not load users',
+                  message: state.errorMessage ?? 'Could not load chats',
                   onRetry: () => context
                       .read<UsersBloc>()
                       .add(const UsersSubscriptionRequested()),
                 );
               case UsersStatus.success:
-                if (state.users.isEmpty) {
+                if (state.items.isEmpty) {
                   return const EmptyView(
                     icon: Icons.people_outline,
                     title: 'No other users yet',
@@ -80,16 +83,20 @@ class HomeScreen extends StatelessWidget {
                   );
                 }
                 return ListView.separated(
-                  itemCount: state.users.length,
+                  itemCount: state.items.length,
                   separatorBuilder: (_, __) =>
                       const Divider(height: 1, indent: 76),
                   itemBuilder: (context, index) {
-                    final user = state.users[index];
-                    return UserTile(
-                     user: user,
-                     onTap: () => Navigator.of(context).push(
-                     MaterialPageRoute(builder: (_) => ChatScreen(otherUser: user)),
-                     ),
+                    final item = state.items[index];
+                    return ChatTile(
+                      key: ValueKey(item.user.uid),
+                      item: item,
+                      currentUid: currentUid,
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => ChatScreen(otherUser: item.user),
+                        ),
+                      ),
                     );
                   },
                 );
