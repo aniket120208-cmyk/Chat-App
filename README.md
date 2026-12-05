@@ -148,14 +148,6 @@ Manual test result: `<for example: all 38 cases passed on two Android devices>`
 |---|---|---|
 | ![Login](docs/screenshots/login.png) | ![Sign up](docs/screenshots/sign_up.png) | ![Chats](docs/screenshots/chats.png) |
 
-| Unread badge | Chat | Edit |
-|---|---|---|
-| ![Unread](docs/screenshots/unread.png) | ![Chat](docs/screenshots/chat.png) | ![Edit](docs/screenshots/edit.png) |
-
-| Rules Playground (denied) |
-|---|
-| ![Rules](docs/screenshots/rules.png) |
-
 ## Assumptions and limitations
 
 - The mobile number is stored as a profile field. It is not verified by OTP.
