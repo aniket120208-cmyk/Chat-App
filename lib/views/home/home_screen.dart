@@ -10,6 +10,7 @@ import '../../viewmodels/users/users_state.dart';
 import '../widgets/empty_view.dart';
 import '../widgets/error_view.dart';
 import 'user_tile.dart';
+import '../chat/chat_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -85,11 +86,10 @@ class HomeScreen extends StatelessWidget {
                   itemBuilder: (context, index) {
                     final user = state.users[index];
                     return UserTile(
-                      user: user,
-                      onTap: () => AppSnackBar.info(
-                        context,
-                        'Chat with ${user.name} opens in the next part',
-                      ),
+                     user: user,
+                     onTap: () => Navigator.of(context).push(
+                     MaterialPageRoute(builder: (_) => ChatScreen(otherUser: user)),
+                     ),
                     );
                   },
                 );

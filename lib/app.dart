@@ -6,6 +6,7 @@ import 'data/repositories/user_repository.dart';
 import 'viewmodels/auth/auth_bloc.dart';
 import 'viewmodels/auth/auth_event.dart';
 import 'views/auth/auth_gate.dart';
+import 'data/repositories/chat_repository.dart';
 
 class ChatApp extends StatelessWidget {
   const ChatApp({super.key});
@@ -16,6 +17,7 @@ class ChatApp extends StatelessWidget {
       providers: [
         RepositoryProvider(create: (_) => AuthRepository()),
         RepositoryProvider(create: (_) => UserRepository()),
+        RepositoryProvider(create: (_) => ChatRepository()),
       ],
       child: BlocProvider(
         create: (context) => AuthBloc(
