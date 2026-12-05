@@ -4,7 +4,7 @@ A one-to-one chat application built with Flutter and Firebase. Users sign up wit
 
 ## Download
 
-APK: `<link to the GitHub release or the release/ folder>`
+APK: `(https://drive.google.com/file/d/19nYM_zm6IkyWimbtARApFpQj4qUAVTe4/view?usp=sharing)`
 
 ## Features
 
