@@ -146,7 +146,7 @@ Manual test result: `<for example: all 38 cases passed on two Android devices>`
 
 | Login | Sign up | Chats |
 |---|---|---|
-| ![Login](docs/screenshots/login.png) | ![Sign up](docs/screenshots/sign_up.png) | ![Chats](docs/screenshots/chats.png) |
+| ![Login](docs/screenshots/login.jpeg) | ![Sign up](docs/screenshots/signup.jpeg) | ![Chats](docs/screenshots/chat.jpeg) |
 
 ## Assumptions and limitations
 
