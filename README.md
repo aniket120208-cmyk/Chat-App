@@ -4,7 +4,7 @@ A one-to-one chat application built with Flutter and Firebase. Users sign up wit
 
 ## Download
 
-APK: `(https://drive.google.com/file/d/19nYM_zm6IkyWimbtARApFpQj4qUAVTe4/view?usp=sharing)`
+APK: `https://drive.google.com/file/d/19nYM_zm6IkyWimbtARApFpQj4qUAVTe4/view?usp=sharing`
 
 ## Features
 
@@ -92,8 +92,8 @@ Rules are in [firestore.rules](firestore.rules).
 1. Clone the repository and install packages.
 
    ```bash
-   git clone <your-repository-url>
-   cd <your-repository-folder>
+   git clone https://github.com/aniket120208-cmyk/Chat-App
+   cd Chat-App
    flutter pub get
    ```
 
