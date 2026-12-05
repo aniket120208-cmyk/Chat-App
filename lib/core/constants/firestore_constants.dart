@@ -19,4 +19,9 @@ class FirestoreConstants {
   static const String text = 'text';
   static const String updatedAt = 'updatedAt';
   static const String isEdited = 'isEdited';
+
+  static const String mobiles = 'mobiles';
+  static const String mobileKey = 'mobileKey';
+  static const String lastSenderId = 'lastSenderId';
+  static const String unread = 'unread';
 }
